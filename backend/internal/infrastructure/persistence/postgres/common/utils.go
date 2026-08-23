@@ -1,4 +1,4 @@
-package postgres
+package common
 
 import (
 	"errors"
@@ -8,14 +8,14 @@ import (
 // DbDomainErrorsMap — маппинг storage-ошибок в доменные
 type DbDomainErrorsMap map[error]error
 
-// mapDbErrorToDomain преобразует ошибку БД в доменную.
+// MapDbErrorToDomain преобразует ошибку БД в доменную.
 // Если ignoreNoRows == true, то ErrDBNoRows превращается в nil (списки, где пустой результат не ошибка).
-func mapDbErrorToDomain(dbErr error, errorsMap DbDomainErrorsMap, ignoreNoRows bool) error {
+func MapDbErrorToDomain(dbErr error, errorsMap DbDomainErrorsMap, ignoreNoRows bool) error {
 	if dbErr == nil {
 		return nil
 	}
 
-	mappedErr := mapGormError(dbErr)
+	mappedErr := MapGormError(dbErr)
 
 	if ignoreNoRows && errors.Is(mappedErr, persistence.ErrDBNoRows) {
 		return nil

@@ -5,6 +5,9 @@ import (
 	"sync"
 	"testing"
 	"vault/internal/domain"
+	"vault/internal/infrastructure/persistence/postgres/common"
+	userpkg "vault/internal/infrastructure/persistence/postgres/user"
+	walletpkg "vault/internal/infrastructure/persistence/postgres/wallet"
 
 	"github.com/stretchr/testify/require"
 )
@@ -14,8 +17,8 @@ func TestConcurrentDeposits(t *testing.T) {
 	cleanTable(t, db, "transactions")
 	cleanTable(t, db, "wallets")
 	cleanTable(t, db, "users")
-	walletRepo := NewWalletRepository(db)
-	userRepo := NewUserRepository(db)
+	walletRepo := walletpkg.NewWalletRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
 	ctx := context.Background()
 
 	user := &domain.User{Login: "conc_user", PasswordHash: "hash"}
@@ -40,7 +43,7 @@ func TestConcurrentDeposits(t *testing.T) {
 			require.NoError(t, err)
 
 			wallet.Balance += amountPerDeposit
-			err = tx.Save(&WalletModel{
+			err = tx.Save(&common.WalletModel{
 				ID:        wallet.ID,
 				UserID:    wallet.UserID,
 				Balance:   wallet.Balance,

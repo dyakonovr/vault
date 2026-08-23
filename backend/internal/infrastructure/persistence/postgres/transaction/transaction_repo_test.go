@@ -1,4 +1,4 @@
-package postgres
+package transaction
 
 import (
 	"context"
@@ -6,6 +6,8 @@ import (
 	"vault/internal/application"
 	transactionapp "vault/internal/application/transaction"
 	"vault/internal/domain"
+	userpkg "vault/internal/infrastructure/persistence/postgres/user"
+	walletpkg "vault/internal/infrastructure/persistence/postgres/wallet"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
@@ -17,8 +19,8 @@ func TestCreateTransaction(t *testing.T) {
 	cleanTable(t, db, "wallets")
 	cleanTable(t, db, "users")
 	txRepo := NewTransactionRepository(db)
-	userRepo := NewUserRepository(db)
-	walletRepo := NewWalletRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
+	walletRepo := walletpkg.NewWalletRepository(db)
 	ctx := context.Background()
 
 	user := &domain.User{Login: "tx_user1", PasswordHash: "hash"}
@@ -48,8 +50,8 @@ func TestFindByIdempotencyKey(t *testing.T) {
 	cleanTable(t, db, "wallets")
 	cleanTable(t, db, "users")
 	txRepo := NewTransactionRepository(db)
-	userRepo := NewUserRepository(db)
-	walletRepo := NewWalletRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
+	walletRepo := walletpkg.NewWalletRepository(db)
 	ctx := context.Background()
 
 	user := &domain.User{Login: "tx_user2", PasswordHash: "hash"}
@@ -80,8 +82,8 @@ func TestCreateTransaction_DuplicateKey(t *testing.T) {
 	cleanTable(t, db, "wallets")
 	cleanTable(t, db, "users")
 	txRepo := NewTransactionRepository(db)
-	userRepo := NewUserRepository(db)
-	walletRepo := NewWalletRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
+	walletRepo := walletpkg.NewWalletRepository(db)
 	ctx := context.Background()
 
 	user := &domain.User{Login: "tx_user3", PasswordHash: "hash"}
@@ -118,8 +120,8 @@ func TestListByWalletID(t *testing.T) {
 	cleanTable(t, db, "wallets")
 	cleanTable(t, db, "users")
 	txRepo := NewTransactionRepository(db)
-	userRepo := NewUserRepository(db)
-	walletRepo := NewWalletRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
+	walletRepo := walletpkg.NewWalletRepository(db)
 	ctx := context.Background()
 
 	user := &domain.User{Login: "tx_user4", PasswordHash: "hash"}

@@ -1,4 +1,4 @@
-package postgres
+package common
 
 import (
 	"context"
@@ -12,7 +12,7 @@ import (
 	"gorm.io/gorm"
 )
 
-func mapGormError(err error) error {
+func MapGormError(err error) error {
 	if err == nil {
 		return nil
 	}

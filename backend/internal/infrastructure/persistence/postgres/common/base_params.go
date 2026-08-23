@@ -1,4 +1,4 @@
-package postgres
+package common
 
 type PaginationParams struct {
 	Offset int64

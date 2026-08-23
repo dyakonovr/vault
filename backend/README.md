@@ -40,11 +40,24 @@ internal/
   infrastructure/
     persistence/
       postgres/
-        models.go         # GORM-модели (UserModel, WalletModel, TransactionModel)
-        user_repo.go      # реализация UserRepository
-        wallet_repo.go    # реализация WalletRepository
-        db.go             # подключение к БД, запуск golang-migrate
-        errors.go         # mapGormError, базовые ошибки БД (ErrDBNoRows, ErrDBUniqueViolation...)
+        common/             # общий код для всех репозиториев
+          base_params.go    # PaginationParams
+          errors.go         # MapGormError — маппинг ошибок GORM в persistence-ошибки
+          models.go         # GORM-модели (UserModel, WalletModel, TransactionModel)
+          utils.go          # MapDbErrorToDomain, DbDomainErrorsMap
+        user/               # user репозиторий
+          user_repo.go      # реализация UserRepository
+          user_repo_test.go
+          testutil_test.go
+        wallet/             # wallet репозиторий
+          wallet_repo.go    # реализация WalletRepository
+          wallet_repo_test.go
+          testutil_test.go
+        transaction/        # transaction репозиторий
+          transaction_repo.go    # реализация TransactionRepository
+          transaction_repo_test.go
+          testutil_test.go
+        wallet_uow.go       # Unit of Work — транзакционная обёртка над wallet + transaction
     session/
       memory_store.go     # in-memory реализация SessionStore
     transport/
@@ -123,7 +136,7 @@ Use case'ы, требующие транзакционности, объявля
 
 - Общий контракт `TransactionalResources` и `UnitOfWork` для операций с кошельком и транзакциями размещён в `application/wallet`. Он предоставляет `WalletRepository` и `TransactionRepository`.
 - Use case'ы `DepositUseCase` и `WithdrawUseCase` (и будущий `TransferUseCase`) используют этот контракт, не дублируя его.
-- Инфраструктурный слой (`postgres`) создаёт тонкий адаптер `WalletRepositories`, реализующий `wallet.TransactionalResources`, и метод `BeginWalletTransaction`, который оборачивает вызов в транзакцию GORM.
+- Инфраструктурный слой (`postgres/wallet_uow.go`) создаёт тонкий адаптер `DepositRepositories`, реализующий `wallet.TransactionalResources`, и метод `StartTransaction`, который оборачивает вызов в транзакцию GORM. Репозитории внутри транзакции создаются из подпакетов `wallet` и `transaction`.
 
 **Почему не единый UoW на всё приложение?**  
 Создание одного универсального `UnitOfWork`, возвращающего все возможные репозитории, привело бы к god object'у и нарушению Interface Segregation Principle. Вместо этого:
@@ -135,7 +148,7 @@ Use case'ы, требующие транзакционности, объявля
 - Контракт определён в `application/wallet/contracts.go` (`TransactionalResources`, `UnitOfWork`).
 - Use case принимает `wallet.UnitOfWork` и вызывает `Begin(ctx, func(resources wallet.TransactionalResources) error { ... })`.
 - В коллбэке use case проверяет идемпотентность, загружает кошелёк, вызывает `wallet.Deposit`, сохраняет кошелёк и создаёт транзакцию — все операции внутри одной транзакции PostgreSQL.
-- `postgres/wallet_uow.go` реализует `wallet.TransactionalResources` и `wallet.UnitOfWork`, связывая GORM-транзакцию с адаптерами.
+- `postgres/wallet_uow.go` реализует `wallet.TransactionalResources` и `wallet.UnitOfWork`, связывая GORM-транзакцию с адаптерами из подпакетов `wallet` и `transaction`.
 
 Таким образом, use case полностью контролирует логику, оставаясь независимым от БД, а инфраструктура предоставляет атомарность. Это соответствует принципам чистой архитектуры и DDD: домен не знает о транзакциях, application управляет сценариями, infrastructure реализует хранение.
 
@@ -274,11 +287,11 @@ Unit-тесты хендлеров через Echo-роутер. Моки под
 
 ### Infrastructure: PostgreSQL (18 тестов)
 
-Интеграционные тесты реальных репозиториев. Используют testcontainers — поднимают PostgreSQL в Docker-контейнере, выполняют миграции, работают с реальной БД.
+Интеграционные тесты реальных репозиториев. Используют testcontainers — поднимают PostgreSQL в Docker-контейнере, выполняют миграции, работают с реальной БД. Каждый подпакет (`user/`, `wallet/`, `transaction/`) содержит собственный `testutil_test.go` с `TestMain`, `SetupTestDB` и `cleanTable`.
 
-| Файл | Тесты | Что проверяется |
-|------|-------|-----------------|
-| `user_repo_test.go` | 7 | `Create`, `GetById`, `GetByLogin`, `GetById` (не найден), дубликат логина, `Update`, `Delete`, `List` |
-| `wallet_repo_test.go` | 5 | `Create`, `GetById`, `GetByUserId`, `Update` баланса, дубликат `user_id` |
-| `transaction_repo_test.go` | 4 | `Create`, `GetByIdempotencyKey`, дубликат idempotency key, `List` по `wallet_id` |
-| `concurrent_test.go` | 1 | Параллельное пополнение одного кошелька 10 горутинами — проверяет `SELECT ... FOR UPDATE` |
+| Подпакет | Файл | Тесты | Что проверяется |
+|----------|------|-------|-----------------|
+| `user/` | `user_repo_test.go` | 7 | `Create`, `GetById`, `GetByLogin`, `GetById` (не найден), дубликат логина, `Update`, `Delete`, `List` |
+| `wallet/` | `wallet_repo_test.go` | 5 | `Create`, `GetById`, `GetByUserId`, `Update` баланса, дубликат `user_id` |
+| `transaction/` | `transaction_repo_test.go` | 4 | `Create`, `GetByIdempotencyKey`, дубликат idempotency key, `List` по `wallet_id` |
+| `postgres/` (корень) | `concurrent_test.go` | 1 | Параллельное пополнение одного кошелька 10 горутинами — проверяет `SELECT ... FOR UPDATE` |

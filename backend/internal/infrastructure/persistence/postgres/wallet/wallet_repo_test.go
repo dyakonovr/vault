@@ -1,9 +1,10 @@
-package postgres
+package wallet
 
 import (
 	"context"
 	"testing"
 	"vault/internal/domain"
+	userpkg "vault/internal/infrastructure/persistence/postgres/user"
 
 	"github.com/stretchr/testify/require"
 )
@@ -16,7 +17,7 @@ func TestCreateWallet(t *testing.T) {
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 
-	userRepo := NewUserRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
 	user := &domain.User{Login: "wallet_user1", PasswordHash: "hash"}
 	userRepo.Create(ctx, user)
 
@@ -35,7 +36,7 @@ func TestFindByID_Wallet(t *testing.T) {
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 
-	userRepo := NewUserRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
 	user := &domain.User{Login: "wallet_user2", PasswordHash: "hash"}
 	userRepo.Create(ctx, user)
 
@@ -56,7 +57,7 @@ func TestFindByUserID(t *testing.T) {
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 
-	userRepo := NewUserRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
 	user := &domain.User{Login: "wallet_user3", PasswordHash: "hash"}
 	userRepo.Create(ctx, user)
 
@@ -77,7 +78,7 @@ func TestUpdateBalance(t *testing.T) {
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 
-	userRepo := NewUserRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
 	user := &domain.User{Login: "wallet_user4", PasswordHash: "hash"}
 	userRepo.Create(ctx, user)
 
@@ -101,7 +102,7 @@ func TestCreateWallet_DuplicateUserID(t *testing.T) {
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 
-	userRepo := NewUserRepository(db)
+	userRepo := userpkg.NewUserRepository(db)
 	user := &domain.User{Login: "wallet_user5", PasswordHash: "hash"}
 	userRepo.Create(ctx, user)
 
