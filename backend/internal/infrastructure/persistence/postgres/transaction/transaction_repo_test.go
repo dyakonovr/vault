@@ -6,6 +6,7 @@ import (
 	"vault/internal/application"
 	transactionapp "vault/internal/application/transaction"
 	"vault/internal/domain"
+	"vault/internal/infrastructure/persistence/postgres/testhelper"
 	userpkg "vault/internal/infrastructure/persistence/postgres/user"
 	walletpkg "vault/internal/infrastructure/persistence/postgres/wallet"
 
@@ -14,10 +15,10 @@ import (
 )
 
 func TestCreateTransaction(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	txRepo := NewTransactionRepository(db)
 	userRepo := userpkg.NewUserRepository(db)
 	walletRepo := walletpkg.NewWalletRepository(db)
@@ -45,10 +46,10 @@ func TestCreateTransaction(t *testing.T) {
 }
 
 func TestFindByIdempotencyKey(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	txRepo := NewTransactionRepository(db)
 	userRepo := userpkg.NewUserRepository(db)
 	walletRepo := walletpkg.NewWalletRepository(db)
@@ -77,10 +78,10 @@ func TestFindByIdempotencyKey(t *testing.T) {
 }
 
 func TestCreateTransaction_DuplicateKey(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	txRepo := NewTransactionRepository(db)
 	userRepo := userpkg.NewUserRepository(db)
 	walletRepo := walletpkg.NewWalletRepository(db)
@@ -115,10 +116,10 @@ func TestCreateTransaction_DuplicateKey(t *testing.T) {
 }
 
 func TestListByWalletID(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	txRepo := NewTransactionRepository(db)
 	userRepo := userpkg.NewUserRepository(db)
 	walletRepo := walletpkg.NewWalletRepository(db)

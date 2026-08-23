@@ -1,4 +1,4 @@
-package postgres
+package postgres_test
 
 import (
 	"context"
@@ -6,6 +6,7 @@ import (
 	"testing"
 	"vault/internal/domain"
 	"vault/internal/infrastructure/persistence/postgres/common"
+	"vault/internal/infrastructure/persistence/postgres/testhelper"
 	userpkg "vault/internal/infrastructure/persistence/postgres/user"
 	walletpkg "vault/internal/infrastructure/persistence/postgres/wallet"
 
@@ -13,10 +14,10 @@ import (
 )
 
 func TestConcurrentDeposits(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	walletRepo := walletpkg.NewWalletRepository(db)
 	userRepo := userpkg.NewUserRepository(db)
 	ctx := context.Background()

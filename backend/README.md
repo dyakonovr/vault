@@ -45,18 +45,20 @@ internal/
           errors.go         # MapGormError — маппинг ошибок GORM в persistence-ошибки
           models.go         # GORM-модели (UserModel, WalletModel, TransactionModel)
           utils.go          # MapDbErrorToDomain, DbDomainErrorsMap
+        testhelper/         # общие тестовые утилиты (не _test.go, импортируются подпакетами)
+          testhelper.go     # StartContainer, InitDB, SetupTestDB, CleanTable
         user/               # user репозиторий
           user_repo.go      # реализация UserRepository
           user_repo_test.go
-          testutil_test.go
+          testutil_test.go  # TestMain — запуск контейнера через testhelper
         wallet/             # wallet репозиторий
           wallet_repo.go    # реализация WalletRepository
           wallet_repo_test.go
-          testutil_test.go
+          testutil_test.go  # TestMain — запуск контейнера через testhelper
         transaction/        # transaction репозиторий
           transaction_repo.go    # реализация TransactionRepository
           transaction_repo_test.go
-          testutil_test.go
+          testutil_test.go  # TestMain — запуск контейнера через testhelper
         wallet_uow.go       # Unit of Work — транзакционная обёртка над wallet + transaction
     session/
       memory_store.go     # in-memory реализация SessionStore
@@ -287,7 +289,7 @@ Unit-тесты хендлеров через Echo-роутер. Моки под
 
 ### Infrastructure: PostgreSQL (18 тестов)
 
-Интеграционные тесты реальных репозиториев. Используют testcontainers — поднимают PostgreSQL в Docker-контейнере, выполняют миграции, работают с реальной БД. Каждый подпакет (`user/`, `wallet/`, `transaction/`) содержит собственный `testutil_test.go` с `TestMain`, `SetupTestDB` и `cleanTable`.
+Интеграционные тесты реальных репозиториев. Используют testcontainers — поднимают PostgreSQL в Docker-контейнере, выполняют миграции, работают с реальной БД. Общая логика вынесена в `testhelper/` (не `_test.go`), каждый подпакет содержит минимальный `TestMain` (~15 строк), который стартует контейнер и вызывает `testhelper.InitDB`. Тесты используют `testhelper.SetupTestDB(t)` и `testhelper.CleanTable(t, "table")`.
 
 | Подпакет | Файл | Тесты | Что проверяется |
 |----------|------|-------|-----------------|

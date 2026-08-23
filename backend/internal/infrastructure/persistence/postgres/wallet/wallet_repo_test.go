@@ -4,16 +4,17 @@ import (
 	"context"
 	"testing"
 	"vault/internal/domain"
+	"vault/internal/infrastructure/persistence/postgres/testhelper"
 	userpkg "vault/internal/infrastructure/persistence/postgres/user"
 
 	"github.com/stretchr/testify/require"
 )
 
 func TestCreateWallet(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 
@@ -29,10 +30,10 @@ func TestCreateWallet(t *testing.T) {
 }
 
 func TestFindByID_Wallet(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 
@@ -50,10 +51,10 @@ func TestFindByID_Wallet(t *testing.T) {
 }
 
 func TestFindByUserID(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 
@@ -71,10 +72,10 @@ func TestFindByUserID(t *testing.T) {
 }
 
 func TestUpdateBalance(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 
@@ -95,10 +96,10 @@ func TestUpdateBalance(t *testing.T) {
 }
 
 func TestCreateWallet_DuplicateUserID(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "transactions")
-	cleanTable(t, db, "wallets")
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "transactions")
+	testhelper.CleanTable(t, "wallets")
+	testhelper.CleanTable(t, "users")
 	repo := NewWalletRepository(db)
 	ctx := context.Background()
 

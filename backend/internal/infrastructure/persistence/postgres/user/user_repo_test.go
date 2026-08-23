@@ -6,13 +6,14 @@ import (
 	"vault/internal/application"
 	userapp "vault/internal/application/user"
 	"vault/internal/domain"
+	"vault/internal/infrastructure/persistence/postgres/testhelper"
 
 	"github.com/stretchr/testify/require"
 )
 
 func TestCreate(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "users")
 	repo := NewUserRepository(db)
 	ctx := context.Background()
 
@@ -29,8 +30,8 @@ func TestCreate(t *testing.T) {
 }
 
 func TestFindByID(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "users")
 	repo := NewUserRepository(db)
 	ctx := context.Background()
 
@@ -44,8 +45,8 @@ func TestFindByID(t *testing.T) {
 }
 
 func TestFindByLogin(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "users")
 	repo := NewUserRepository(db)
 	ctx := context.Background()
 
@@ -59,8 +60,8 @@ func TestFindByLogin(t *testing.T) {
 }
 
 func TestFindByID_NotFound(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "users")
 	repo := NewUserRepository(db)
 	ctx := context.Background()
 
@@ -69,8 +70,8 @@ func TestFindByID_NotFound(t *testing.T) {
 }
 
 func TestCreate_DuplicateLogin(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "users")
 	repo := NewUserRepository(db)
 	ctx := context.Background()
 
@@ -84,8 +85,8 @@ func TestCreate_DuplicateLogin(t *testing.T) {
 }
 
 func TestUpdate(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "users")
 	repo := NewUserRepository(db)
 	ctx := context.Background()
 
@@ -102,8 +103,8 @@ func TestUpdate(t *testing.T) {
 }
 
 func TestDelete(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "users")
 	repo := NewUserRepository(db)
 	ctx := context.Background()
 
@@ -118,8 +119,8 @@ func TestDelete(t *testing.T) {
 }
 
 func TestList(t *testing.T) {
-	db := SetupTestDB(t)
-	cleanTable(t, db, "users")
+	db := testhelper.SetupTestDB(t)
+	testhelper.CleanTable(t, "users")
 	repo := NewUserRepository(db)
 	ctx := context.Background()
 
