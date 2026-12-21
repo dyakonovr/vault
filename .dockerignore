@@ -1,0 +1,27 @@
+# VCS
+.git
+.gitignore
+
+# Документация и IDE
+*.md
+.vscode/
+.idea/
+
+# Локальные артефакты
+bin/
+tmp/
+dist/
+coverage.out
+
+# Локальные env
+.env
+.env.*
+
+# Docker-файлы (не нужны в контексте сборки)
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Makefile / CI — на твоё усмотрение, обычно не нужны
+Makefile
+.github/
