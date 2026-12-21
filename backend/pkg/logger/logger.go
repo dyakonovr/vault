@@ -59,3 +59,7 @@ func Warnf(format string, args ...any) {
 func Info(args ...any) {
 	instance.Info(args...)
 }
+
+func Infof(format string, args ...any) {
+	instance.Infof(format, args...)
+}

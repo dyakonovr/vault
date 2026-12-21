@@ -1,5 +1,9 @@
 package main
 
+import (
+	"vault/internal/app"
+)
+
 // @title           Vault API
 // @version         1.0
 // @description     API для управления кошельками и аутентификации пользователей.
@@ -9,10 +13,6 @@ package main
 // @securityDefinitions.apikey session
 // @in cookie
 // @name session_id
-import (
-	"vault/internal/app"
-)
-
 func main() {
 	app.Run()
 }

@@ -38,10 +38,11 @@ func (s *MemoryStore) Create(ctx context.Context, userID int64, ttl time.Duratio
 	return id, nil
 }
 
-func (s *MemoryStore) Delete(ctx context.Context, sessionID string) {
+func (s *MemoryStore) Delete(ctx context.Context, sessionID string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.sessions, sessionID)
+	return nil
 }
 
 func (s *MemoryStore) GetUserID(ctx context.Context, sessionID string) (int64, error) {

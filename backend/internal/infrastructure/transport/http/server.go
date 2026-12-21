@@ -5,11 +5,10 @@ import (
 	"fmt"
 	nethttp "net/http"
 	"time"
-	"vault/internal/infrastructure/transport/http/auth"
-	"vault/internal/infrastructure/transport/http/common"
+	authhttp "vault/internal/infrastructure/transport/http/auth"
 	httpcommon "vault/internal/infrastructure/transport/http/common"
-	"vault/internal/infrastructure/transport/http/transaction"
-	"vault/internal/infrastructure/transport/http/wallet"
+	transactionhttp "vault/internal/infrastructure/transport/http/transaction"
+	wallethttp "vault/internal/infrastructure/transport/http/wallet"
 
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo/v5"
@@ -39,11 +38,11 @@ func (s *Server) Start(ctx context.Context) error {
 }
 
 func (s *Server) InitRoutes(
-	authMiddleware *common.AuthMiddleware,
-	walletOwnershipMiddleware *common.WalletOwnershipMiddleware,
-	authHandler *auth.AuthHandler,
-	walletHandler *wallet.WalletHandler,
-	transactionHandler *transaction.TransactionHandler,
+	authMiddleware *httpcommon.AuthMiddleware,
+	walletOwnershipMiddleware *httpcommon.WalletOwnershipMiddleware,
+	authHandler *authhttp.AuthHandler,
+	walletHandler *wallethttp.WalletHandler,
+	transactionHandler *transactionhttp.TransactionHandler,
 ) {
 	s.instance.GET("/health", func(c *echo.Context) error {
 		return c.String(nethttp.StatusOK, "ok")
