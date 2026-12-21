@@ -45,7 +45,7 @@ func (u *WalletUsecase) IsOwnedBy(ctx context.Context, walletID, userID int64) e
 		return err
 	}
 
-	if wallet.UserID != userID {
+	if !wallet.BelongsTo(userID) {
 		return ErrWalletAccessDenied
 	}
 

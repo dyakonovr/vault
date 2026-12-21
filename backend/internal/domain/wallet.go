@@ -58,3 +58,7 @@ func (w *Wallet) Withdraw(amount int64) error {
 	w.UpdatedAt = time.Now()
 	return nil
 }
+
+func (w *Wallet) BelongsTo(userID int64) bool {
+    return w.UserID == userID
+}
